@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор потребительских вкладов</title>
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.22/dist/css/uikit.min.css" />
+</head>
+<body>
+    <div class="uk-container">
+        <div class="uk-card uk-card-default uk-card-body main-card">
+            <h2 class="uk-text-center">Калькулятор потребительских вкладов</h2>
+
+            {% if error %}
+            <div class="uk-alert-error uk-margin-bottom" uk-alert>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="uk-grid-small" uk-grid>
+                    <div class="uk-width-1-2@m">
+                        <label class="uk-form-label uk-text-bold" for="deposit_type">Тип вклада:</label>
+                        <div class="uk-form-controls">
+                            <select class="uk-select" id="deposit_type" name="deposit_type" onchange="this.form.submit()">
+                                {% for value, label in deposit_types %}
+                                    <option value="{{ value }}" {% if selected_deposit_type == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="uk-width-1-2@m">
+                        <label class="uk-form-label uk-text-bold" for="rate">Процентная ставка:</label>
+                        <div class="uk-form-controls">
+                            <div class="uk-inline uk-width-1-1">
+                                <input class="uk-input uk-text-center uk-text-bold"
+                                       type="number" id="rate" value="{{ current_rate }}"
+                                       style="color: #1e87f0; font-size: 18px;" readonly>
+                                <span class="uk-form-icon uk-form-icon-flip">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="uk-grid-small uk-margin-top" uk-grid>
+                    <div class="uk-width-1-2@m">
+                        <label class="uk-form-label uk-text-bold" for="amount">Сумма вклада:</label>
+                        <div class="uk-form-controls">
+                            <div class="uk-inline uk-width-1-1">
+                                <span class="uk-form-icon">₽</span>
+                                <input class="uk-input" type="number" id="amount" name="amount"
+                                       min="1000" value="{{ amount }}" required
+                                       placeholder="Введите сумму">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="uk-width-1-2@m">
+                        <label class="uk-form-label uk-text-bold" for="period">Срок вклада:</label>
+                        <div class="uk-form-controls">
+                            <div class="uk-inline uk-width-1-1">
+                                <input class="uk-input" type="number" id="period" name="period"
+                                       min="1" max="120" value="{{ period }}" required
+                                       placeholder="Введите срок">
+                                <span class="uk-form-icon uk-form-icon-flip">мес.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="uk-margin-top uk-text-center">
+                    <button type="submit" class="uk-button uk-button-primary uk-button-large">
+                        <span uk-icon="calculator"></span> Рассчитать
+                    </button>
+                </div>
+            </form>
+
+            {% if calculated %}
+            <div class="uk-margin-top">
+                <h3 class="uk-text-center">Результаты расчета:</h3>
+
+                <div class="uk-grid-small uk-margin-bottom" uk-grid>
+                    <div class="uk-width-1-2@m">
+                        <div class="uk-card results-card uk-card-body">
+                            <h4 class="uk-text-center"><span uk-icon="credit-card"></span> Итоговая сумма:</h4>
+                            <p class="uk-text-large uk-text-bold uk-text-center">
+                                {{ final_amount|floatformat:2 }} руб.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="uk-width-1-2@m">
+                        <div class="uk-card results-card uk-card-body">
+                            <h4 class="uk-text-center"><span uk-icon="plus"></span> Сумма накоплений:</h4>
+                            <p class="uk-text-large uk-text-bold uk-text-center">
+                                {{ earnings|floatformat:2 }} руб.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="uk-alert-info" uk-alert>
+                    <p class="uk-text-center">
+                        <strong>Детали расчета:</strong><br>
+                        Вклад:
+                        {% for value, label in deposit_types %}
+                            {% if value == selected_deposit_type %}{{ label }}{% endif %}
+                        {% endfor %}
+                        | Сумма: {{ amount|floatformat:2 }} руб. | Срок: {{ period }} месяцев
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="uk-margin-top uk-text-center uk-text-muted">
+                <small>Расчет выполняется с ежемесячной капитализацией процентов</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- UIkit JS -->
+</body>
+</html>
